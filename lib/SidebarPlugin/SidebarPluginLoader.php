@@ -19,7 +19,7 @@ class SidebarPluginLoader {
 	 * @return void
 	 */
 	public function init() {
-		add_action( 'init', [ $this, 'enqueue_block_editor_assets' ] );
+		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_block_editor_assets' ] );
 	}
 
 	/**
