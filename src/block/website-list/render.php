@@ -40,9 +40,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 $args = [
-	'post_type'   => 'webring_website',
-	'post_status' => 'publish',
-	'orderby'     => [
+	'post_type'      => 'webring_website',
+	'post_status'    => 'publish',
+	'posts_per_page' => -1,
+	'orderby'        => [
 		'menu_order' => 'ASC',
 		'post_date'  => 'ASC',
 		'ID'         => 'ASC',
