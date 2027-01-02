@@ -45,7 +45,7 @@ class Redirect {
 		$domain   = get_query_var( 'webring_domain' );
 		$category = get_query_var( 'webring_category' );
 
-		// The post meta always has a trailing slash.
+		// Use a consistent format. The lookup finds the website with and without the trailing slash.
 		$domain = trailingslashit( $domain );
 
 		if ( ! $action || ! $domain ) {
@@ -282,7 +282,8 @@ class Redirect {
 	 * Retrieves the site ID based on the given domain name.
 	 *
 	 * This function queries the database to find a published post of type 'webring_website'
-	 * matching the provided domain name.
+	 * matching the provided domain name. Websites saved with version 1.2.0 or earlier can have a sanitized URL without
+	 * a trailing slash, so both variants are checked.
 	 *
 	 * @param string $domain The domain name to search for. The domain is normalized to lowercase.
 	 *
@@ -304,9 +305,10 @@ class Redirect {
 				WHERE p.post_type = 'webring_website'
 				  AND p.post_status = 'publish'
 				  AND pm.meta_key = '_webring_website_url_sanitized'
-				  AND pm.meta_value = %s
+				  AND pm.meta_value IN ( %s, %s )
 				",
-				$domain
+				untrailingslashit( $domain ),
+				trailingslashit( $domain )
 			)
 		);
 

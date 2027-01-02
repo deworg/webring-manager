@@ -145,7 +145,14 @@ class WebsiteData {
 		}
 
 		$host = strtolower( $parts['host'] );
-		$path = isset( $parts['path'] ) ? trailingslashit( $parts['path'] ) : '';
+
+		$path = '';
+
+		if ( isset( $parts['path'] ) ) {
+			$path = $parts['path'];
+		}
+
+		$path = trailingslashit( $path );
 
 		return $host . $path;
 	}
