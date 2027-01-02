@@ -174,7 +174,7 @@ class Redirect {
 	private function get_navigation_clauses( string $action, object $current_site ): ?array {
 		if ( 'prev' === $action ) {
 			return [
-				'where_clause'      => $this->build_boundary_clause( '<=', $current_site ),
+				'where_clause'      => $this->build_boundary_clause( '<', $current_site ),
 				'order_clause'      => 'ORDER BY p.menu_order DESC, p.post_date DESC, p.ID DESC',
 				'term_order_clause' => 'ORDER BY tr.term_order DESC, p.menu_order DESC, p.post_date DESC, p.ID DESC',
 			];
@@ -182,7 +182,7 @@ class Redirect {
 
 		if ( 'next' === $action ) {
 			return [
-				'where_clause'      => $this->build_boundary_clause( '>=', $current_site ),
+				'where_clause'      => $this->build_boundary_clause( '>', $current_site ),
 				'order_clause'      => 'ORDER BY p.menu_order ASC, p.post_date ASC, p.ID ASC',
 				'term_order_clause' => 'ORDER BY tr.term_order ASC, p.menu_order ASC, p.post_date ASC, p.ID ASC',
 			];
@@ -202,6 +202,9 @@ class Redirect {
 	/**
 	 * Builds the boundary clause for prev/next navigation.
 	 *
+	 * The comparison follows the sort order of the websites: The date is only relevant for websites with the same order,
+	 * and the ID is only relevant for websites with the same order and the same date.
+	 *
 	 * @phpstan-param WP_Post_Row $current_site
 	 *
 	 * @param string $operator     Comparison operator.
@@ -212,15 +215,23 @@ class Redirect {
 	private function build_boundary_clause( string $operator, object $current_site ): string {
 		global $wpdb;
 
-		if ( ! in_array( $operator, [ '>=', '<=' ], true ) ) {
+		if ( ! in_array( $operator, [ '>', '<' ], true ) ) {
 			return '';
 		}
 
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
 		return $wpdb->prepare(
-			'AND p.menu_order ' . $operator . ' %d AND p.post_date ' . $operator . ' %s ',
+			'AND (
+				p.menu_order ' . $operator . ' %d
+				OR ( p.menu_order = %d AND p.post_date ' . $operator . ' %s )
+				OR ( p.menu_order = %d AND p.post_date = %s AND p.ID ' . $operator . ' %d )
+			) ',
 			$current_site->menu_order,
-			$current_site->post_date
+			$current_site->menu_order,
+			$current_site->post_date,
+			$current_site->menu_order,
+			$current_site->post_date,
+			$current_site->ID
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 	}
